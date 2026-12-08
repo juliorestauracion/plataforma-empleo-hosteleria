@@ -22,9 +22,9 @@ export async function exigir(...roles: Rol[]) {
 export async function catalogos() {
   const supabase = await createClient();
   const [puestos, zonas, especialidades, tipos] = await Promise.all([
-    supabase.from("positions").select("id,nombre,area").order("id"),
-    supabase.from("zones").select("id,nombre").order("nombre"),
-    supabase.from("specialties").select("id,nombre").order("nombre"),
+    supabase.from("positions").select("id,slug,nombre,area").order("id"),
+    supabase.from("zones").select("id,slug,nombre").order("nombre"),
+    supabase.from("specialties").select("id,slug,nombre").order("nombre"),
     supabase.from("venue_types").select("id,nombre").order("id"),
   ]);
   return {

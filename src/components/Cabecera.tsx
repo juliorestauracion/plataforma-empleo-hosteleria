@@ -4,7 +4,7 @@ import type { Rol } from "@/lib/sesion";
 export default function Cabecera({ email, rol }: { email?: string | null; rol?: Rol | null }) {
   const enlaces: [string, string][] = [];
   if (rol === "candidato" || rol === "admin") enlaces.push(["/candidato/perfil", "Mi perfil"], ["/ofertas", "Ofertas"]);
-  if (rol === "empleador" || rol === "admin") enlaces.push(["/empleador/local", "Mi local"], ["/empleador/ofertas", "Mis ofertas"]);
+  if (rol === "empleador" || rol === "admin") enlaces.push(["/empleador/buscar", "Buscar"], ["/empleador/ofertas", "Mis ofertas"], ["/empleador/local", "Mi local"]);
   if (rol === "admin") enlaces.push(["/admin", "Admin"]);
 
   return (

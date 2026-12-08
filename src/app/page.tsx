@@ -33,6 +33,7 @@ async function Contenido() {
             )}
             {(rol === "empleador" || rol === "admin") && (
               <>
+                <Tarjeta href="/empleador/buscar" titulo="Buscar candidatos" texto="Escribe a quién necesitas; lo convertimos en filtros." />
                 <Tarjeta href="/empleador/local" titulo="Mi local" texto="Datos de la empresa y del local para verificarlo." />
                 <Tarjeta href="/empleador/ofertas" titulo="Publicar oferta" texto="Puesto, turnos y salario en dos minutos." />
               </>

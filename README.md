@@ -48,3 +48,8 @@ En **Magic Link** y en **Confirm signup**, el enlace debe ser:
 Así el enlace funciona aunque se abra en otro navegador, y no lo gastan los
 escáneres de enlaces del correo: el acceso se completa al pulsar el botón de
 `/auth/confirmar`.
+
+## Datos de demostración
+
+`supabase/demo/datos_demo.sql` crea 14 candidatos ficticios, un local verificado y 3 ofertas
+(emails `@demo.invalid`). Para quitarlos: `supabase/demo/borrar_demo.sql`.
