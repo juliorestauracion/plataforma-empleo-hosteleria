@@ -2,7 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { createOtpClient } from "@/lib/supabase/client";
 
 function explicar(code: string | undefined, message: string) {
   if (code === "over_email_send_rate_limit" || code === "over_request_rate_limit")
@@ -27,7 +27,7 @@ export default function Formulario() {
     if (!privacidad) return;
     setEstado("enviando");
     try {
-      const { error } = await createClient().auth.signInWithOtp({
+      const { error } = await createOtpClient().auth.signInWithOtp({
         email,
         options: {
           emailRedirectTo: `${window.location.origin}/auth/callback`,
