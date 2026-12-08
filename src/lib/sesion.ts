@@ -7,8 +7,18 @@ export async function getSesion() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { supabase, user: null, rol: null as Rol | null };
-  const { data } = await supabase.from("profiles").select("rol").eq("id", user.id).single();
-  return { supabase, user, rol: (data?.rol ?? "candidato") as Rol };
+  // Preferimos la función mi_rol() (no depende de las políticas de profiles);
+  // si aún no existe, leemos la tabla.
+  let rol: string | null = null;
+  const rpc = await supabase.rpc("mi_rol");
+  if (!rpc.error && rpc.data) rol = rpc.data as string;
+  else {
+    if (rpc.error) console.error("mi_rol", rpc.error.code, rpc.error.message);
+    const { data, error } = await supabase.from("profiles").select("rol").eq("id", user.id).maybeSingle();
+    if (error) console.error("profiles rol", error.code, error.message);
+    rol = data?.rol ?? null;
+  }
+  return { supabase, user, rol: (rol ?? "candidato") as Rol };
 }
 
 /** Exige sesión y uno de los roles; el admin siempre pasa. */
