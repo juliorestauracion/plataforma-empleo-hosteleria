@@ -17,13 +17,22 @@ export async function GET(request: Request) {
     destino.searchParams.set("type", type);
     return NextResponse.redirect(destino);
   }
+  let motivo = searchParams.get("error_code") ?? searchParams.get("error") ?? "sin_codigo";
   if (code) {
     const supabase = await createClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) return NextResponse.redirect(`${origin}/`);
     console.error("exchangeCode", error.code, error.message);
+    motivo = `pkce:${error.code ?? error.message}`;
   }
-  return NextResponse.redirect(`${origin}/acceso?error=enlace`);
+  return fallo(origin, motivo);
+}
+
+function fallo(origin: string, motivo: string, status?: number) {
+  const destino = new URL("/acceso", origin);
+  destino.searchParams.set("error", "enlace");
+  destino.searchParams.set("motivo", motivo.slice(0, 80));
+  return NextResponse.redirect(destino, status ? { status } : undefined);
 }
 
 export async function POST(request: Request) {
@@ -36,6 +45,7 @@ export async function POST(request: Request) {
     const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
     if (!error) return NextResponse.redirect(`${origin}/`, { status: 303 });
     console.error("verifyOtp", error.code, error.message);
+    return fallo(origin, `otp:${error.code ?? error.message}`, 303);
   }
-  return NextResponse.redirect(`${origin}/acceso?error=enlace`, { status: 303 });
+  return fallo(origin, "otp:sin_datos", 303);
 }

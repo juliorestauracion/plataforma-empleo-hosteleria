@@ -18,7 +18,9 @@ export default function Formulario() {
   const [privacidad, setPrivacidad] = useState(false);
   const [estado, setEstado] = useState<"idle" | "enviando" | "enviado" | "error">("idle");
   const [detalle, setDetalle] = useState("");
-  const enlaceFallido = useSearchParams().get("error") === "enlace";
+  const params = useSearchParams();
+  const enlaceFallido = params.get("error") === "enlace";
+  const motivo = params.get("motivo");
 
   async function enviar(e: React.FormEvent) {
     e.preventDefault();
@@ -102,7 +104,10 @@ export default function Formulario() {
           {estado === "enviando" ? "Enviando…" : "Enviar enlace"}
         </button>
         {estado === "idle" && enlaceFallido && (
-          <p className="text-sm text-red-700">El enlace ha caducado o ya se usó. Pide uno nuevo.</p>
+          <p className="text-sm text-red-700">
+            El enlace ha caducado o ya se usó. Pide uno nuevo.
+            {motivo && <span className="block opacity-80">Código: {motivo}</span>}
+          </p>
         )}
         {estado === "error" && (
           <p className="text-sm text-red-700">
