@@ -26,7 +26,10 @@ Reglas:
 - "finde" o "fines de semana" es el turno fin_de_semana; "extras" es el contrato extra.
 - Las zonas son distritos de Madrid; un barrio se asigna a su distrito (Malasaña y Lavapiés: centro).`;
 
-export const MODELO = process.env.CLAUDE_MODEL ?? "claude-opus-5-5";
+// Decidido por Julio el 8-dic-2026: Haiku 5.5 (tarea simple sobre un catálogo cerrado).
+export const MODELO = process.env.CLAUDE_MODEL || "claude-haiku-5-5";
+// Haiku no admite fallback en el servidor; los modelos mayores sí.
+const CON_FALLBACK = !MODELO.startsWith("claude-haiku");
 
 const client = new Anthropic();
 
@@ -34,8 +37,7 @@ export async function textoAFiltros(texto: string): Promise<Filtros> {
   const response = await client.beta.messages.parse({
     model: MODELO,
     max_tokens: 4000,
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
+    ...(CON_FALLBACK ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const } : {}),
     output_config: { effort: "low", format: betaZodOutputFormat(FiltrosSchema) },
     system: SYSTEM,
     messages: [{ role: "user", content: texto }],
