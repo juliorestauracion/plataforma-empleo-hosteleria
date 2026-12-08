@@ -1,36 +1,34 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Plataforma de empleo para hostelería (MVP)
 
-## Getting Started
+Bolsa de empleo solo de hostelería en Madrid. Locales verificados, candidatos con
+referencias comprobadas y búsqueda en lenguaje natural que se convierte en filtros
+visibles. La IA nunca puntúa ni ordena personas.
 
-First, run the development server:
+## Stack
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- Next.js (App Router) desplegado en Vercel
+- Supabase (región UE): autenticación con enlace mágico, Postgres con Row Level Security
+- API de Claude: solo traduce la frase del local a filtros del catálogo (`src/lib/busqueda.ts`)
+
+## Puesta en marcha
+
+1. Crea el proyecto en Supabase (región Central EU, Frankfurt).
+2. En Supabase > SQL Editor, ejecuta `supabase/migrations/20261208000000_esquema_inicial.sql`.
+3. En Supabase > Authentication > URL Configuration, pon la URL del sitio de Vercel
+   y añade `https://TU-DOMINIO/auth/callback` en Redirect URLs.
+4. En Vercel, importa este repositorio y añade las variables de `.env.example`.
+
+Para dar permisos de administrador a un usuario, desde el SQL Editor de Supabase:
+
+```sql
+update public.profiles set rol = 'admin' where email = 'tu@correo.es';
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Para verificar un local: `update public.employers set verificado = true where cif = 'B12345678';`
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Estructura
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `supabase/migrations/`: esquema, catálogos sectoriales y políticas de seguridad
+- `src/lib/catalogo.ts`: valores cerrados que la IA puede devolver (deben coincidir con la base de datos)
+- `src/app/api/busqueda`: búsqueda en lenguaje natural; registra cada consulta en `search_logs`
+- `src/app/acceso`: alta y acceso con enlace mágico y consentimiento de privacidad
