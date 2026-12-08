@@ -36,3 +36,15 @@ Para verificar un local: `update public.employers set verificado = true where ci
 - `src/lib/catalogo.ts`: valores cerrados que la IA puede devolver (deben coincidir con la base de datos)
 - `src/app/api/busqueda`: búsqueda en lenguaje natural; registra cada consulta en `search_logs`
 - `src/app/acceso`: alta y acceso con enlace mágico y consentimiento de privacidad
+
+## Plantillas de correo (Supabase > Authentication > Emails > Templates)
+
+En **Magic Link** y en **Confirm signup**, el enlace debe ser:
+
+```html
+<a href="{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=email">Entrar</a>
+```
+
+Así el enlace funciona aunque se abra en otro navegador, y no lo gastan los
+escáneres de enlaces del correo: el acceso se completa al pulsar el botón de
+`/auth/confirmar`.

@@ -7,7 +7,7 @@ export async function proxy(request: NextRequest) {
   // lo reenviamos al callback para crear la sesión.
   const url = request.nextUrl;
   if (
-    url.pathname !== "/auth/callback" &&
+    !url.pathname.startsWith("/auth/") &&
     (url.searchParams.has("code") || url.searchParams.has("token_hash"))
   ) {
     const destino = url.clone();
