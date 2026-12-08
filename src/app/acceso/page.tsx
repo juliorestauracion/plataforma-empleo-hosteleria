@@ -3,24 +3,45 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
+function explicar(code: string | undefined, message: string) {
+  if (code === "over_email_send_rate_limit" || code === "over_request_rate_limit")
+    return "Se han pedido demasiados enlaces seguidos; espera unos minutos.";
+  if (code === "email_address_invalid") return "Ese email no es válido.";
+  if (code === "signup_disabled") return "El registro de usuarios está desactivado.";
+  return `Detalle técnico: ${code ?? "sin código"} · ${message}`;
+}
+
 export default function Acceso() {
   const [email, setEmail] = useState("");
   const [rol, setRol] = useState<"candidato" | "empleador">("candidato");
   const [privacidad, setPrivacidad] = useState(false);
   const [estado, setEstado] = useState<"idle" | "enviando" | "enviado" | "error">("idle");
+  const [detalle, setDetalle] = useState("");
 
   async function enviar(e: React.FormEvent) {
     e.preventDefault();
     if (!privacidad) return;
     setEstado("enviando");
-    const { error } = await createClient().auth.signInWithOtp({
-      email,
-      options: {
-        emailRedirectTo: `${window.location.origin}/auth/callback`,
-        data: { rol, acepta_privacidad_at: new Date().toISOString() },
-      },
-    });
-    setEstado(error ? "error" : "enviado");
+    try {
+      const { error } = await createClient().auth.signInWithOtp({
+        email,
+        options: {
+          emailRedirectTo: `${window.location.origin}/auth/callback`,
+          data: { rol, acepta_privacidad_at: new Date().toISOString() },
+        },
+      });
+      if (error) {
+        console.error("Supabase auth", error.status, error.code, error.message);
+        setDetalle(explicar(error.code, error.message));
+        setEstado("error");
+      } else {
+        setEstado("enviado");
+      }
+    } catch (err) {
+      console.error(err);
+      setDetalle("La web no está bien configurada (faltan las claves de Supabase).");
+      setEstado("error");
+    }
   }
 
   if (estado === "enviado") {
@@ -78,7 +99,11 @@ export default function Acceso() {
         >
           {estado === "enviando" ? "Enviando…" : "Enviar enlace"}
         </button>
-        {estado === "error" && <p className="text-sm text-red-700">No se pudo enviar el enlace. Prueba de nuevo.</p>}
+        {estado === "error" && (
+          <p className="text-sm text-red-700">
+            No se pudo enviar el enlace. {detalle}
+          </p>
+        )}
       </form>
     </main>
   );
