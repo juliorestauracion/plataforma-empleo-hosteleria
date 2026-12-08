@@ -16,7 +16,11 @@ visibles. La IA nunca puntúa ni ordena personas.
 2. En Supabase > SQL Editor, ejecuta `supabase/migrations/20261208000000_esquema_inicial.sql`.
 3. En Supabase > Authentication > URL Configuration, pon la URL del sitio de Vercel
    y añade `https://TU-DOMINIO/auth/callback` en Redirect URLs.
-4. En Vercel, importa este repositorio y añade las variables de `.env.example`.
+4. En Vercel, importa este repositorio y añade las variables de `.env.example`
+   en Settings > Environment Variables. Las `NEXT_PUBLIC_*` deben ir como tipo
+   **Config**, no "Secret": se incrustan en la web al compilar y, como Secret, llegan
+   vacías o inválidas (síntoma: "Invalid API key" al pedir el enlace).
+   `ANTHROPIC_API_KEY` sí va como Secret. Tras cambiar variables, hay que hacer Redeploy.
 
 Para dar permisos de administrador a un usuario, desde el SQL Editor de Supabase:
 
